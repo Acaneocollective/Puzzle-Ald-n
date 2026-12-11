@@ -11,7 +11,7 @@
     :root {
       --bg: #14b3ee;
       --surface: #ffffff;
-      --primary: #2563eb;
+      --primary: #2563eb; 
       --primary-hover: #1d4ed8;
       --text: #1f2937;
       --muted: #6b7280;
@@ -328,15 +328,17 @@
       ctx.beginPath();
       ctx.moveTo(x, y);
 
+      // Borde superior (mismo signo que el borde inferior de la pieza de arriba)
       if (p.top === 0) {
         ctx.lineTo(x + w, y);
       } else {
-        const dir = -p.top;
+        const dir = p.top;
         ctx.lineTo(x + w * 0.35, y);
         ctx.bezierCurveTo(x + w * 0.35, y + t * dir, x + w * 0.65, y + t * dir, x + w * 0.65, y);
         ctx.lineTo(x + w, y);
       }
 
+      // Borde derecho
       if (p.right === 0) {
         ctx.lineTo(x + w, y + h);
       } else {
@@ -346,6 +348,7 @@
         ctx.lineTo(x + w, y + h);
       }
 
+      // Borde inferior
       if (p.bottom === 0) {
         ctx.lineTo(x, y + h);
       } else {
@@ -355,10 +358,11 @@
         ctx.lineTo(x, y + h);
       }
 
+      // Borde izquierdo (mismo signo que el borde derecho de la pieza de la izquierda)
       if (p.left === 0) {
         ctx.lineTo(x, y);
       } else {
-        const dir = -p.left;
+        const dir = p.left;
         ctx.lineTo(x, y + h * 0.65);
         ctx.bezierCurveTo(x + t * dir, y + h * 0.65, x + t * dir, y + h * 0.35, x, y + h * 0.35);
         ctx.lineTo(x, y);
