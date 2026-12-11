@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rompecabezas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fjalla+One&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #14b3ee;
+      --surface: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 16px;
+      width: 100%;
+      max-width: 720px;
+    }
+
+    h1 {
+      font-family: 'Fjalla One', sans-serif;
+      color: #ffffff;
+      font-size: 2.2rem;
+      font-weight: 400;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      background: var(--surface);
+      padding: 10px 14px;
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--border);
+    }
+
+    select, button {
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.9rem;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    button.primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      font-weight: 500;
+    }
+
+    button.primary:hover {
+      background: var(--primary-hover);
+    }
+
+    button:hover:not(.primary), select:hover {
+      background: #f9fafb;
+    }
+
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.9rem;
+      color: var(--muted);
+      padding: 0 6px;
+    }
+
+    .stats span strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .board-wrapper {
+      position: relative;
+      background: var(--surface);
+      padding: 12px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      border-radius: 8px;
+      background: #eef0f4;
+      cursor: grab;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    canvas:active {
+      cursor: grabbing;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      padding: 28px 24px;
+      border-radius: 16px;
+      text-align: center;
+      max-width: 340px;
+      width: 100%;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-card h2 {
+      font-family: 'Fjalla One', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 400;
+      margin-bottom: 8px;
+    }
+
+    .modal-card p {
+      color: var(--muted);
+      margin-bottom: 20px;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Rompecabezas</h1>
+    <div class="controls">
+      <select id="difficulty" title="Dificultad">
+        <option value="3">3 × 3 (Fácil)</option>
+        <option value="4" selected>4 × 4 (Normal)</option>
+        <option value="5">5 × 5 (Difícil)</option>
+        <option value="6">6 × 6 (Experto)</option>
+      </select>
+      <button id="toggleGuide">Guía: Sí</button>
+      <button id="shuffleBtn" class="primary">Mezclar</button>
+      <div class="stats">
+        <span>Movimientos: <strong id="moves">0</strong></span>
+        <span>Tiempo: <strong id="timer">00:00</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <div class="board-wrapper">
+    <canvas id="puzzleCanvas"></canvas>
+  </div>
+
+  <div class="modal" id="winModal">
+    <div class="modal-card">
+      <h2>¡Completado!</h2>
+      <p id="winStats">Lo armaste en 0 movimientos y 00:00.</p>
+      <button class="primary" id="playAgainBtn">Jugar de nuevo</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
